@@ -1,0 +1,163 @@
+<div class="card mb-4">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">Gestion des Événements (Type: Événement)</h5>
+  </div>
+  <div class="card-body d-flex justify-content-between align-items-center">
+    <button class="btn btn-success" (click)="openModal('add')">
+      <i class="fas fa-plus me-2"></i>Ajouter un Événement
+    </button>
+    
+    <div class="d-flex gap-2">
+      <button class="btn btn-warning" [disabled]="!evenements.length" 
+              (click)="evenements.length && openModal('edit', evenements[0])">
+        <i class="fas fa-edit me-2"></i>Modifier le Premier
+      </button>
+      
+      <button class="btn btn-danger" [disabled]="!evenements.length" 
+              (click)="evenements.length && supprimerEvenement(evenements[0].idE)">
+        <i class="fas fa-trash me-2"></i>Supprimer le Premier
+      </button>
+    </div>
+  </div>
+</div>
+
+<h4 class="text-center text-primary mb-4">
+  <i class="fas fa-calendar-alt me-2"></i>Événements (Type: Événement)
+</h4>
+
+<!-- Message si aucun événement -->
+<div *ngIf="evenements.length === 0" class="text-center py-5">
+  <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+  <h5 class="text-muted">Aucun événement trouvé</h5>
+  <p class="text-muted">Commencez par ajouter votre premier événement</p>
+  <button class="btn btn-primary" (click)="openModal('add')">
+    <i class="fas fa-plus me-2"></i>Ajouter un Événement
+  </button>
+</div>
+
+<!-- Liste des événements -->
+<div class="row">
+  <div *ngFor="let evenement of evenements" class="col-xl-4 col-lg-6 col-md-6 mb-4">
+    <div class="card h-100 shadow-sm">
+      <!-- Image -->
+<img 
+  [src]="'http://localhost:8081/uploads/images/' + (evenement.image || 'default-event.jpg')" 
+  alt="{{evenement.titre}}" 
+  class="card-img-top"
+  style="height: 200px; object-fit: cover;">
+      
+      <div class="card-body d-flex flex-column">
+        <!-- Titre -->
+        <h5 class="card-title text-primary">{{ evenement.titre || 'Sans titre' }}</h5>
+        
+        <!-- Détails -->
+        <div class="event-details mb-3">
+          <div class="detail-item mb-2">
+            <span class="badge bg-info">{{ evenement.type }}</span>
+          </div>
+          
+          <div class="detail-item">
+            <i class="fas fa-calendar text-muted me-2"></i>
+            <small>{{ evenement.date ? (evenement.date | date:'dd/MM/yyyy') : 'Date non définie' }}</small>
+          </div>
+          
+          <div class="detail-item">
+            <i class="fas fa-users text-muted me-2"></i>
+            <small>{{ evenement.nbPlaces ?? 0 }} place(s) disponible(s)</small>
+          </div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="mt-auto d-flex gap-2">
+          <button class="btn btn-outline-primary btn-sm flex-fill" 
+                  (click)="openModal('edit', evenement)">
+            <i class="fas fa-edit me-1"></i>Modifier
+          </button>
+          <button class="btn btn-outline-danger btn-sm flex-fill" 
+                  (click)="supprimerEvenement(evenement.idE)">
+            <i class="fas fa-trash me-1"></i>Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div *ngIf="showModal" class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <!-- En-tête du modal -->
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="fas fa-calendar-plus me-2"></i>{{ modalTitle }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+      </div>
+
+      <!-- Corps du modal -->
+      <div class="modal-body">
+        <!-- Type (désactivé car fixé à Événement) -->
+        <div class="mb-3">
+          <label class="form-label">Type</label>
+          <input type="text" class="form-control" value="ÉVÉNEMENT" disabled>
+          <small class="text-muted">Cette page est dédiée aux événements de type "Événement"</small>
+        </div>
+
+        <!-- Titre -->
+        <div class="mb-3">
+          <label for="titre" class="form-label">Titre *</label>
+          <input id="titre" type="text" class="form-control" 
+                 [(ngModel)]="currentEvent.titre" 
+                 placeholder="Entrez le titre de l'événement" 
+                 required>
+        </div>
+
+        <!-- Date -->
+        <div class="mb-3">
+          <label for="date" class="form-label">Date *</label>
+          <input id="date" type="date" class="form-control" 
+                 [(ngModel)]="currentEvent.date" 
+                 required>
+        </div>
+
+        <!-- Nombre de places -->
+        <div class="mb-3">
+          <label for="nbPlaces" class="form-label">Nombre de places *</label>
+          <input id="nbPlaces" type="number" class="form-control" 
+                 [(ngModel)]="currentEvent.nbPlaces" 
+                 min="0" 
+                 required>
+        </div>
+
+        <!-- Image -->
+        <div class="mb-3">
+          <label for="image" class="form-label">Image</label>
+          <input id="image" type="file" class="form-control" 
+                 (change)="onFileSelected($event)" 
+                 accept="image/*">
+          
+          <!-- Aperçu de l'image -->
+          <div *ngIf="currentEvent.image" class="mt-2">
+            <img [src]="'http://localhost:8081/api/admin/evenement/image/' + currentEvent.image" 
+                 class="rounded border" 
+                 style="width: 150px; height: 100px; object-fit: cover;"
+                 alt="Aperçu de l'image">
+          </div>
+        </div>
+      </div>
+
+      <!-- Pied du modal -->
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">
+          <i class="fas fa-times me-2"></i>Annuler
+        </button>
+        <button type="button" class="btn btn-primary" (click)="saveEvent()">
+          <i class="fas fa-save me-2"></i>Enregistrer
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

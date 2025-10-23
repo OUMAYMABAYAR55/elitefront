@@ -1,0 +1,89 @@
+<div class="card mb-4">
+  <div class="card-header">
+    Gestion des Compétitions
+  </div>
+  <div class="card-body d-flex justify-content-between">
+    <button class="btn btn-success" (click)="openModal('add')">Ajouter une compétition</button>
+    <button class="btn btn-primary" [disabled]="!competitions.length" (click)="openModal('edit', competitions[0])">
+      Modifier la première compétition
+    </button>
+    <button class="btn btn-danger" (click)="competitions.length && supprimerCompetition(competitions[0].idE)">
+      Supprimer la première compétition
+    </button>
+  </div>
+</div>
+
+<h5 class="text-center mb-3">Compétitions</h5>
+
+<div class="row">
+  <div *ngFor="let competition of competitions" class="col-md-4 mb-4">
+    <div class="card h-100">
+      <img 
+        [src]="competition.image ? 'http://localhost:8081/api/admin/evenement/image/' + competition.image : 'assets/default-event.jpg'" 
+        class="card-img-top" 
+        alt="{{competition.titre}}" 
+        style="height: 180px; object-fit: cover;">
+      <div class="card-body">
+        <h5 class="card-title">{{ competition.titre }}</h5>
+        <p class="card-text">Type : {{ competition.type }}</p>
+        <p class="card-text">Date : {{ competition.date | date:'yyyy-MM-dd' }}</p>
+        <p class="card-text">Places : {{ competition.nbPlaces ?? 'N/A' }}</p>
+        <button class="btn btn-primary btn-sm me-2" (click)="openModal('edit', competition)">Modifier</button>
+        <button class="btn btn-danger btn-sm" (click)="supprimerCompetition(competition.idE)">Supprimer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div *ngIf="showModal" class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">{{ modalTitle }}</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="type" class="form-label">Type</label>
+          <select id="type" class="form-select" [(ngModel)]="currentCompetition.type">
+            <option value="COMPETITION">Compétition</option>
+            <option value="EVENEMENT">Événement</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label for="titre" class="form-label">Titre</label>
+          <input id="titre" type="text" class="form-control" [(ngModel)]="currentCompetition.titre" />
+        </div>
+
+        <div class="mb-3">
+          <label for="date" class="form-label">Date</label>
+          <input id="date" type="date" class="form-control" [(ngModel)]="currentCompetition.date" />
+        </div>
+
+        <div class="mb-3">
+          <label for="nbPlaces" class="form-label">Nombre de places</label>
+          <input id="nbPlaces" type="number" class="form-control" [(ngModel)]="currentCompetition.nbPlaces" />
+        </div>
+
+        <div class="mb-3">
+          <label for="image" class="form-label">Image</label>
+          <input id="image" type="file" class="form-control" (change)="onFileSelected($event)" />
+          <img *ngIf="currentCompetition.image" 
+               [src]="'http://localhost:8081/api/admin/evenement/image/' + currentCompetition.image" 
+               class="mt-2 rounded" 
+               style="width:100px; height:80px; object-fit:cover;">
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn btn-primary" (click)="saveCompetition()">Enregistrer</button>
+      </div>
+
+    </div>
+  </div>
+</div>

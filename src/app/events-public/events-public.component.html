@@ -1,0 +1,78 @@
+<div class="container mt-4">
+  <!-- En-tête -->
+  <div class="text-center mb-5">
+    <h1 class="text-primary">{{ pageTitle }}</h1>
+    <p class="lead">Activités créées par l'administration</p>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-2">Chargement des activités...</p>
+  </div>
+
+  <!-- Navigation -->
+  <div class="text-center mb-4" *ngIf="!isLoading">
+    <a href="/activities" class="btn btn-outline-primary me-2">Tout voir</a>
+    <a href="/activities/events" class="btn btn-outline-primary me-2">Voir les Événements</a>
+    <a href="/activities/competitions" class="btn btn-outline-primary">Voir les Compétitions</a>
+  </div>
+
+  <!-- Liste des activités -->
+  <div *ngIf="!isLoading">
+    <div class="row">
+      <div *ngFor="let event of eventsToDisplay" class="col-xl-4 col-lg-6 mb-4">
+        <div class="card h-100 shadow">
+          <img [src]="getImageUrl(event.image)" 
+               class="card-img-top" 
+               [alt]="event.titre"
+               style="height: 200px; object-fit: cover;"
+               onerror="this.src='assets/default-event.jpg'">
+          
+          <div class="card-body">
+            <h5 class="card-title">{{ event.titre }}</h5>
+            
+            <div class="mb-2">
+              <span class="badge" 
+                    [class.bg-primary]="event.type === 'EVENEMENT'"
+                    [class.bg-warning]="event.type === 'COMPETITION'">
+                {{ event.type }}
+              </span>
+            </div>
+            
+            <p class="card-text">
+              <i class="fas fa-calendar me-2"></i>
+              <strong>Date:</strong> {{ event.date | date:'dd/MM/yyyy' }}<br>
+              
+              <i class="fas fa-users me-2"></i>
+              <strong>Places:</strong> {{ event.nbPlaces }} disponibles
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message si vide -->
+    <div *ngIf="eventsToDisplay.length === 0" class="text-center py-5">
+      <div class="empty-state">
+        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+        <h4 class="text-muted">Aucune activité disponible</h4>
+        <p class="text-muted">
+          Aucun événement ou compétition n'a été créé par l'administration pour le moment.
+        </p>
+        <p class="text-muted">
+          Revenez plus tard ou contactez l'administrateur.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bouton retour -->
+  <div class="text-center mt-5">
+    <a href="/" class="btn btn-primary">
+      <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+    </a>
+  </div>
+</div>
